@@ -22,7 +22,7 @@ The HCI Planner project is a web application I designed to support students of m
 
 ## Outcome
 
-The HCI Planner project has successfully started helping students in their planning. As of now, more than 20 students have used the application, and the feedback has been overwhelmingly positive.
+The HCI Planner project has successfully started helping students in their planning. As of now, more than 120 students have used the application, and the feedback has been overwhelmingly positive.
 
 ## Lessons Learned
 

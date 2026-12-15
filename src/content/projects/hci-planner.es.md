@@ -22,7 +22,7 @@ HCI Planner es una aplicación web que diseñé para apoyar a los estudiantes de
 
 ## Resultados
 
-Hasta ahora, más de 20 estudiantes han utilizado la aplicación, y los comentarios han sido solamente positivos. Los usuarios han encontrado la aplicación útil y fácil de usar, lo que ha facilitado su planificación académica.
+Hasta ahora, más de 120 estudiantes han utilizado la aplicación, y los comentarios han sido solamente positivos. Los usuarios han encontrado la aplicación útil y fácil de usar, lo que ha facilitado su planificación académica.
 
 ## Lecciones Aprendidas
 
