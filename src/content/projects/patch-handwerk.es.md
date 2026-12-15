@@ -14,11 +14,11 @@ tags: ["UX", "Next.js", "TypeScript", "Lead"]
 ## En resumen
 
 - **El problema:** Los negocios de oficios (el *Handwerk* alemán) son casi el 30% de las empresas de Alemania, pero están entre los más lentos en digitalizarse. Tienen poco tiempo, y la mayoría de las capacitaciones digitales no encajan en su jornada.
-- **Mi rol:** Investigador UX e ingeniero líder en un equipo de tres, de mayo de 2025 a agosto de 2026. Fue el proyecto de mi tesis de maestría en la Universidad de Siegen.
+- **Mi rol:** Investigador UX e ingeniero líder en un equipo de tres, de mayo de 2025 a agosto de 2026. Lideré todo el proyecto, incluido el backend, y construí el frontend y los flujos de inicio de sesión e idioma de principio a fin. Fue el proyecto de mi tesis de maestría en la Universidad de Siegen.
 - **Lo que construí:** El módulo de aprendizaje de PATCH Handwerk. Es una aplicación web bilingüe (alemán e inglés) en Next.js que divide las habilidades digitales en tareas cortas que una persona del oficio puede terminar en menos de 15 minutos, por ejemplo entre trabajos o mientras una máquina está funcionando.
 - **El resultado:** 9 personas la evaluaron, y cada ronda de comentarios cambió el diseño. En las pruebas con artesanos, un participante no pudo completar 2 de 3 tareas por un problema de navegación. Después de los ajustes, las dos personas de una prueba de seguimiento completaron todas las tareas.
 
-**Stack:** Next.js 16, TypeScript, React, Material UI, MDX, Sveltia CMS, next-intl, Jest, Storybook, Vercel y Figma para el diseño.
+**Stack:** Next.js 16, TypeScript, React, Material UI, MDX, Sveltia CMS, next-intl, NextAuth, Jest, Storybook, Vercel y Figma para el diseño. Backend: NestJS y PostgreSQL, implementado en su mayor parte por mi compañero. Yo construí sus partes de autenticación e i18n.
 
 ## El problema
 
@@ -28,7 +28,7 @@ Mi pregunta era si se podían enseñar habilidades digitales a artesanos en part
 
 ## Mi rol y el equipo
 
-PATCH Handwerk fue un proyecto en equipo. Este caso de estudio cubre la parte de la que fui responsable.
+PATCH Handwerk fue un proyecto en equipo. Yo lo lideré, incluido el backend. Este caso de estudio cubre las partes de las que fui responsable.
 
 **Lo que hice yo:**
 
@@ -36,10 +36,12 @@ PATCH Handwerk fue un proyecto en equipo. Este caso de estudio cubre la parte de
 - La estrategia de aprendizaje y el diseño del módulo, desde los bocetos en papel hasta el prototipo de alta fidelidad en Figma
 - El frontend del módulo de aprendizaje: la arquitectura, el código base y las reglas con las que trabajaban los agentes de IA
 - Supervisar y revisar cada cambio, las pruebas, los despliegues y los ajustes después de cada ronda de pruebas
+- Liderar el backend: elegir la base de datos, diseñar partes del modelo de datos, revisar los pull requests de mi compañero y desbloquearlo
+- La autenticación y la internacionalización (i18n) de principio a fin, incluidas sus partes de backend en NestJS con PostgreSQL. Mi compañero no estaba disponible cuando se necesitaban esos flujos, así que los construí yo.
 
 **Lo que hizo mi equipo:**
 
-- Un compañero construyó el backend en NestJS.
+- Un compañero implementó la mayor parte del backend en NestJS.
 - Otra persona del equipo lideró el diseño principal del producto, fuera del módulo de aprendizaje.
 
 ## Cómo lo abordé
@@ -124,7 +126,7 @@ También hice consistentes los nombres de las tareas entre páginas, y aumenté 
 
 ![Diagrama de arquitectura. El contenido en MDX y Markdown pasa por Sveltia CMS hacia Next.js. next-intl alimenta a Next.js con archivos de contenido en inglés y alemán. Debajo de Next.js están los logos de Jest, TypeScript, Material UI y Storybook.](./assets/patch/architecture.png)
 
-Construí el módulo de aprendizaje en Next.js con TypeScript, alojado en Vercel.
+Construí el módulo de aprendizaje en Next.js con TypeScript, alojado en Vercel. Se comunica con una API en NestJS con una base de datos PostgreSQL. Mi compañero implementó la mayor parte de la API, y yo construí sus partes de autenticación e i18n. El frontend genera sus tipos a partir del esquema OpenAPI del backend, así que ambos lados trabajan con el mismo contrato.
 
 ### Decisiones y compromisos
 
@@ -132,7 +134,11 @@ Construí el módulo de aprendizaje en Next.js con TypeScript, alojado en Vercel
 
 **Material UI en lugar de un sistema de diseño totalmente propio.** Queríamos avanzar rápido, y Material UI nos dio componentes listos para construir encima. Los combiné con componentes propios para las piezas específicas del aprendizaje, como las tarjetas de tareas, las etiquetas de estado y la tabla de tareas.
 
+**PostgreSQL para el backend.** Como líder, elegí PostgreSQL porque lo conocía bien, es simple y muchas plataformas lo pueden alojar. Mi compañero sugirió NestJS y acepté. Diseñé partes del modelo de datos, revisé los pull requests de mi compañero y lo desbloqueé cuando se atoraba.
+
 **Primero en alemán.** El público son artesanos en Alemania, así que el alemán es el idioma por defecto y hay un selector para cambiar a inglés. Mi alemán no era lo bastante bueno para textos de producción, así que escribí los textos de la interfaz en inglés y los traduje automáticamente al alemán con Claude Code. *El compromiso:* una persona del oficio encontró errores de ortografía y de traducción durante las pruebas. Los marqué para que los revisen hablantes nativos.
+
+**Inicio de sesión e idioma, de principio a fin.** Construí la autenticación en ambos lados: registro con un rol, verificación de correo, inicio de sesión con tokens de acceso y de actualización, cierre de sesión, restablecimiento de contraseña, aprobación de cuentas nuevas por un administrador y páginas que requieren sesión. Para la i18n, el backend devuelve un código de error, como "credenciales inválidas", en lugar de una frase, y el frontend lo convierte a alemán o inglés. Así todos los textos viven en un solo lugar, el frontend. También se tradujeron los correos de verificación y de restablecimiento de contraseña, los textos de los flujos que construí y el contenido de la evaluación. *El compromiso:* el inicio de sesión con Google, LinkedIn y GitHub solo funciona en el backend, y al final el inicio de sesión se desactivó con un interruptor para que las pruebas fueran más rápidas.
 
 **Agentes de IA con instrucciones precisas.** Construí las funcionalidades con agentes de Claude Code trabajando en ciclos. Con un esquema llamado *Loop Engineering*, los agentes toman tareas de un tablero compartido, en lugar de que yo les dé instrucciones una por una. Antes de que cualquier agente escribiera código, preparé yo mismo el código base: la arquitectura, los diseños de página, las reglas de rutas y navegación, los estándares de pruebas y las librerías preferidas. Además, a cada tarea le di criterios de aceptación específicos, para que el resultado coincidiera con el diseño que tenía en mente. Funcionó muy bien. Lo que faltaba era el pulido visual: los agentes se saltaban algunos detalles visuales, y esos los ajusté a mano.
 

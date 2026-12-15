@@ -14,11 +14,11 @@ tags: ["UX", "Next.js", "TypeScript", "Lead", "Figma", "Case study"]
 ## At a glance
 
 - **The problem:** Crafts and trade businesses make up almost 30% of companies in Germany, but they are among the slowest to go digital. They're short on time, and most digital training doesn't fit around a workday.
-- **My role:** UX researcher and lead engineer in a team of three, from May 2025 to August 2026. This was my MSc thesis project at the University of Siegen.
+- **My role:** UX researcher and lead engineer in a team of three, from May 2025 to August 2026. I led the whole project, backend included, and built the frontend and the sign-in and language flows end to end. This was my MSc thesis project at the University of Siegen.
 - **What I built:** The learning module of PATCH Handwerk. It is a bilingual (German and English) web app in Next.js that breaks digital skills into short tasks a craftsperson can finish in under 15 minutes, for example between jobs or while a machine is running.
 - **The result:** 9 people evaluated it, and every round of feedback changed the design. In the craftspeople's tests, one participant failed 2 of 3 tasks because of a navigation problem. After the fixes, both people in a follow-up check completed every task.
 
-**Stack:** Next.js 16, TypeScript, React, Material UI, MDX, Sveltia CMS, next-intl, Jest, Storybook, Vercel, and Figma for design.
+**Stack:** Next.js 16, TypeScript, React, Material UI, MDX, Sveltia CMS, next-intl, NextAuth, Jest, Storybook, Vercel, and Figma for design. Backend: NestJS and PostgreSQL, implemented mostly by my teammate. I built its authentication and i18n parts.
 
 ## The problem
 
@@ -28,7 +28,7 @@ My question was whether you could teach digital skills to craftspeople in pieces
 
 ## My role and the team
 
-PATCH Handwerk was a team project. This case study covers the part I owned.
+PATCH Handwerk was a team project. I led it, backend included. This case study covers the parts I owned.
 
 **What I did:**
 
@@ -36,10 +36,12 @@ PATCH Handwerk was a team project. This case study covers the part I owned.
 - The learning strategy and the design of the learning module, from paper sketches to the high-fidelity Figma prototype
 - The frontend of the learning module: architecture, the base codebase, and the rules the AI coding agents worked by
 - Supervising and reviewing every change, testing, deploying, and the follow-up changes after each test round
+- Leading the backend: choosing the database, designing parts of the data model, reviewing my teammate's pull requests and unblocking them
+- Authentication and internationalisation (i18n) end to end, including their backend parts in NestJS with PostgreSQL. My teammate wasn't available when these flows were needed, so I built them myself.
 
 **What my teammates did:**
 
-- One teammate built the NestJS backend.
+- One teammate implemented most of the NestJS backend.
 - The other teammate led the main product design, outside the learning module.
 
 ## How I approached it
@@ -124,7 +126,7 @@ I also made task names consistent across pages, and increased the contrast, line
 
 ![Architecture diagram. MDX and Markdown content flows through Sveltia CMS into Next.js. next-intl feeds English and German content files into Next.js. Below Next.js are the logos of Jest, TypeScript, Material UI and Storybook.](./assets/patch/architecture.png)
 
-I built the learning module in Next.js with TypeScript, hosted on Vercel.
+I built the learning module in Next.js with TypeScript, hosted on Vercel. It talks to a NestJS API with a PostgreSQL database. My teammate implemented most of the API, and I built its authentication and i18n parts. The frontend generates its API types from the backend's OpenAPI schema, so both sides work from the same contract.
 
 ### Decisions and tradeoffs
 
@@ -132,7 +134,11 @@ I built the learning module in Next.js with TypeScript, hosted on Vercel.
 
 **Material UI over a fully custom design system.** We wanted to move fast, and Material UI gave us ready-made components to build on. I combined them with custom components for the learning-specific pieces, like task cards, status labels and the table of tasks.
 
+**PostgreSQL for the backend.** As lead, I chose PostgreSQL because I knew it well, it's simple, and many platforms can host it. My teammate suggested NestJS, and I went with it. I designed parts of the data model, reviewed my teammate's pull requests and unblocked them when they got stuck.
+
 **German first.** The audience is German craftspeople, so German is the default language and there's a switcher for English. My own German wasn't strong enough for production text, so I wrote the interface text in English and machine-translated it into German with Claude Code. *Tradeoff:* a craftsperson in testing spotted spelling and translation errors. I've flagged these for review by native speakers.
+
+**Sign-in and language, end to end.** I built authentication on both sides: sign-up with a role, email verification, login with access and refresh tokens, logout, password reset, admin approval of new accounts, and pages that need a session. For i18n, the backend returns an error code, like "invalid credentials", instead of a sentence, and the frontend turns it into German or English. That way all wording lives in one place, the frontend. Verification and password reset emails, the text in the flows I built, and the assessment content were translated too. *Tradeoff:* Google, LinkedIn and GitHub sign-in work only in the backend, and sign-in was switched off behind a flag at the end so testing went faster.
 
 **AI agents with a strict brief.** I built features with Claude Code agents running in loops. A setup called *Loop Engineering* gives agents tasks from a shared board, instead of me prompting them one by one. Before any agent wrote code, I set up the base codebase myself: the architecture, page layouts, routing and navigation rules, testing standards and preferred libraries. I also gave each task specific acceptance criteria, so the result matched the design I had in mind. This worked well. The main gap was visual polish: agents would skip some visual details, and I fine-tuned those by hand.
 
